@@ -17,14 +17,17 @@ Two programs are installed in the same package:
 
 ## How it works
 
-```text
-Mic -> Intel DSP (stage-1 keyword model) -> Intel Detection Verification (stage 2)
-    -> Windows Agent Activation Runtime (AarSvc_*)
-    -> AtaWakeActivationHost (background task, ConversationalAgentTrigger)
-    -> AtaWakeAgent.exe --wake (full-trust worker)
-    -> POST http://127.0.0.1:7860/api/wakeword/activation {"event":"detected"}
-         capture = "browser" -> the open ATA browser UI starts a mic-button turn
-         capture = "host"    -> worker POSTs kiosk-core /api/v1/sessions/start (host mic)
+```mermaid
+flowchart TD
+  Mic[Microphone] --> DSP["Intel DSP: stage 1 keyword model"]
+  DSP --> Verify["Intel Detection Verification: stage 2"]
+  Verify --> AAR["Windows Agent Activation Runtime: AarSvc"]
+  AAR --> Host["ATA activation host: ConversationalAgentTrigger"]
+  Host --> Worker["ATA full-trust worker: --wake"]
+  Worker -->|"POST wake detection"| UI[ATA UI server]
+  UI -->|"capture: browser"| Browser[Browser starts a microphone turn]
+  UI -->|"capture: host"| Worker
+  Worker -->|"POST session start when host capture is selected"| Kiosk[kiosk-core records from host microphone]
 ```
 
 1. **Keyword binding.** With `UseAarConfigFile=1`, AarSvc decides which app owns
