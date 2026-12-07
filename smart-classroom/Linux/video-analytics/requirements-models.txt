@@ -4,8 +4,8 @@
 openvino==2026.3.0
 nncf==3.3.0
 
-torch==2.8.0
-torchvision==0.23.0
+torch==2.13.0
+torchvision==0.28.0  # requires torch==2.13.0
 ultralytics==8.4.39
 
 numpy==2.2.6

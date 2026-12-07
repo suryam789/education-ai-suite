@@ -6,7 +6,8 @@ stops the backend services, all from one window.
 
 > [!NOTE]
 > To build the installer yourself, see
-> [Build the Installer from Source](./build-from-source-windows.md).
+> [Build the Installer from Source](./build-from-source-windows.md). If the installer
+> cannot be used on your PC, see [Run from a Source Checkout](#run-from-a-source-checkout).
 
 ## Step 1: Download the Installer
 
@@ -222,7 +223,7 @@ downloads and prepares the AI models, so it takes longer than later starts.
 When you save a configuration change while the backend is running, the app offers
 **Restart backend** so the change takes effect.
 
-## Step 6: Use the App
+## Step 7: Use the App
 
 Once the backend is running, open **Home**, **Content Search**, or **Grading** from the
 menu.
@@ -310,6 +311,58 @@ Its output is in the `setup-*.log` files under `%LOCALAPPDATA%\SmartClassroom\lo
 It uses the proxy saved by the app or set in the `HTTP_PROXY` and `HTTPS_PROXY`
 environment variables. The AI models are downloaded when the backend first starts.
 After a successful run, the app does not show the setup assistant.
+
+## Run from a Source Checkout
+
+Use this when the installer cannot be used on your PC, for example when a policy blocks
+downloaded installers, or when the installer or the installed app does not start. The
+`start-desktop-app.ps1` script builds the same desktop app from the repository and opens
+it without installing it. You need Git; the script installs Node.js when it is missing.
+
+1. Clone the repository. To run a specific release, replace `main` with its tag.
+
+   ```powershell
+   git clone --filter=blob:none --sparse --branch main https://github.com/open-edge-platform/education-ai-suite.git
+   cd education-ai-suite
+   git sparse-checkout set smart-classroom/Windows
+   cd smart-classroom\Windows
+   ```
+
+2. In PowerShell, run the script from `smart-classroom\Windows`:
+
+   ```powershell
+   .\start-desktop-app.ps1
+   ```
+
+   The script asks for the proxy, installs Node.js through winget when it is missing
+   (Windows may ask for approval), builds the UI, and opens the app. From there the app
+   works as described from [Step 3](#step-3-run-the-setup-assistant): the first launch
+   opens the setup assistant. Closing the window stops everything the app started.
+
+> [!TIP]
+> If PowerShell reports that running scripts is disabled on this system, allow scripts
+> for the current PowerShell window only, then run the script again:
+>
+> ```powershell
+> Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+> ```
+
+A source checkout differs from the installed app in these ways:
+
+- **Data**: everything stays in the cloned folder instead of
+  `%LOCALAPPDATA%\SmartClassroom`. Settings, models, sessions, and logs are under
+  `smart-classroom\Windows`, and the Python environment is `smart-classroom\smartclassroom`.
+  Models and settings are not shared with an installed app. Download caches use the
+  default locations in your user profile.
+- **Starting**: there is no shortcut. Run `.\start-desktop-app.ps1` each time; it
+  rebuilds the UI at every launch. `-Silent` skips the proxy prompt and uses the saved
+  `.proxy-config`; `-Help` lists all options.
+- **Updating**: run `git pull`, or check out the new release tag, then run the script.
+  The **Configuration** screen saves to the repository's `config.yaml`, so if Git
+  reports local changes to it, stash or commit them first. If the new version needs
+  different Python packages, **Setup** lists the **Python environment** as outdated, as
+  described in [Update to a New Version](#update-to-a-new-version).
+- **Removing**: close the app and delete the cloned folder.
 
 ## Troubleshooting and Uninstall
 

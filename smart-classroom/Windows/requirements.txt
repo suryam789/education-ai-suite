@@ -28,9 +28,9 @@ scikit-learn==1.6.1
 scipy==1.17.0
 
 # Torch stack
-torch==2.10.0
-torchaudio==2.10.0
-torchvision==0.25.0
+torch==2.13.0
+torchaudio==2.11.1
+torchvision==0.28.0
 onnxscript>=0.5.0
 
 # HuggingFace ecosystem
